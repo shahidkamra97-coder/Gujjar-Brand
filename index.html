@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zayyan Greyhound Racing - Pro Split &amp; Prediction Lab</title>
+  <meta name="description" content="Zayyan Greyhound Racing: Auto-scan Kinsley, Hove UK, and Australian greyhound splits, run-home alerts, best times, last win times, and ratings." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090d16'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #182235;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #fb923c;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --red: #ef4444;
+      --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #131f38 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .container { max-width: 1420px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; background: linear-gradient(135deg, #111b30, #0e1525);
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .brand h1 {
+      font-size: 1.32rem; font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, select, input {
+      font-family: inherit; font-size: 0.82rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 12px; transition: 0.18s ease;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { transform: translateY(-1px); border-color: #4b6594; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #7c3aed); border-color: transparent; }
+    .btn-cyan { background: rgba(6,182,212,0.16); color: #67e8f9; border-color: rgba(6,182,212,0.45); }
+    .btn-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .btn-purple { background: rgba(168,85,247,0.16); color: #d8b4fe; border-color: rgba(168,85,247,0.45); }
+    .btn-red { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .btn-gold { background: rgba(251,191,36,0.15); color: #fde68a; border-color: rgba(251,191,36,0.45); }
+
+    .grid-main { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1040px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .panel-title {
+      font-size: 0.92rem; font-weight: 700; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    textarea {
+      width: 100%; min-height: 205px; resize: vertical; background: #0b1120; color: #e2e8f0;
+      border: 1px dashed #3b4f75; border-radius: 12px; padding: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; outline: none;
+    }
+    textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(6,182,212,0.2); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; background: rgba(6,182,212,0.15);
+      color: #67e8f9; border: 1px solid rgba(6,182,212,0.35);
+    }
+
+    .search-box { width: 100%; margin-bottom: 10px; background: #0b1120; }
+    .saved-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .saved-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; cursor: pointer; transition: 0.15s;
+    }
+    .saved-item:hover, .saved-item.active { border-color: var(--cyan); background: #1b2842; }
+    .saved-item-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.84rem; gap: 6px; }
+    .saved-item-sub { font-size: 0.73rem; color: var(--muted); margin-top: 4px; }
+
+    .alert-banner {
+      background: linear-gradient(90deg, rgba(239,68,68,0.24), rgba(245,158,11,0.18));
+      border: 1px solid rgba(239,68,68,0.7); border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 16px; animation: pulseBorder 1.8s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(239,68,68,0.42); }
+    }
+    .alert-title { font-weight: 800; color: #fecaca; font-size: 0.94rem; margin-bottom: 6px; }
+    .alert-item { font-size: 0.81rem; color: #fee2e2; padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.08); }
+
+    .race-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-bottom: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.32);
+    }
+    .race-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .race-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-gold { background: rgba(251,191,36,0.18); color: #fde68a; border-color: rgba(251,191,36,0.5); }
+    .b-silver { background: rgba(203,213,225,0.16); color: #e2e8f0; border-color: rgba(203,213,225,0.45); }
+    .b-bronze { background: rgba(251,146,60,0.18); color: #fed7aa; border-color: rgba(251,146,60,0.5); }
+    .b-cyan { background: rgba(6,182,212,0.18); color: #67e8f9; border-color: rgba(6,182,212,0.5); }
+    .b-emerald { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.5); }
+    .b-purple { background: rgba(168,85,247,0.18); color: #d8b4fe; border-color: rgba(168,85,247,0.5); }
+    .b-blue { background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.5); }
+    .b-indigo { background: rgba(99,102,241,0.2); color: #c7d2fe; border-color: rgba(99,102,241,0.55); }
+    .b-red { background: rgba(239,68,68,0.22); color: #fecaca; border-color: rgba(239,68,68,0.7); }
+    .b-pink { background: rgba(236,72,153,0.18); color: #f9a8d4; border-color: rgba(236,72,153,0.5); }
+
+    /* RUN-HOME ALERT HIGHLIGHT STYLES */
+    .b-rh-alert {
+      background: linear-gradient(90deg, rgba(239,68,68,0.32), rgba(59,130,246,0.32));
+      color: #fef08a;
+      border-color: #ef4444;
+      animation: pulseBorder 1.6s infinite;
+    }
+    .rh-alert-cell {
+      background: linear-gradient(90deg, rgba(239,68,68,0.22), rgba(59,130,246,0.20));
+      border-left: 3px solid #ef4444;
+      border-right: 1px solid rgba(239,68,68,0.4);
+      border-radius: 6px;
+      box-shadow: inset 0 0 12px rgba(239,68,68,0.22);
+    }
+    .rh-alert-mini {
+      background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(59,130,246,0.25)) !important;
+      border: 1px solid #ef4444 !important;
+      animation: pulseBorder 1.7s infinite;
+    }
+    .rh-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;
+      background: linear-gradient(90deg, rgba(239,68,68,0.18), rgba(59,130,246,0.16));
+      border: 1px solid rgba(239,68,68,0.55); font-size: 0.81rem;
+    }
+
+    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .podium-grid { grid-template-columns: 1fr; } }
+    .podium-card {
+      border-radius: 14px; padding: 14px; background: var(--surface-2); border: 2px solid var(--border);
+    }
+    .podium-1 { border-color: var(--gold); background: linear-gradient(145deg, rgba(251,191,36,0.14), #151e31); }
+    .podium-2 { border-color: var(--silver); background: linear-gradient(145deg, rgba(203,213,225,0.12), #151e31); }
+    .podium-3 { border-color: var(--bronze); background: linear-gradient(145deg, rgba(251,146,60,0.12), #151e31); }
+    .podium-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+    .dog-title { font-size: 1rem; font-weight: 800; }
+    .rating-ring {
+      font-size: 0.88rem; font-weight: 800; padding: 4px 9px; border-radius: 10px;
+      background: rgba(251,191,36,0.2); color: var(--gold); border: 1px solid rgba(251,191,36,0.5);
+    }
+    .stat-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .stat-mini {
+      background: rgba(9,13,22,0.68); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px; padding: 6px 8px; font-size: 0.73rem;
+    }
+    .stat-mini span { display: block; color: var(--muted); font-size: 0.67rem; }
+
+    .c-cyan { color: #22d3ee !important; font-weight: 700; }
+    .c-purple { color: #c084fc !important; font-weight: 700; }
+    .c-emerald { color: #34d399 !important; font-weight: 700; }
+    .c-blue { color: #60a5fa !important; font-weight: 700; }
+    .c-gold { color: #fbbf24 !important; font-weight: 700; }
+    .c-rh-hot { color: #fef08a !important; font-weight: 800; }
+
+    .speed-map {
+      background: #0c1322; border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 16px;
+    }
+    .speed-bar-row {
+      display: grid; grid-template-columns: 175px 1fr 80px; gap: 10px;
+      align-items: center; margin: 6px 0; font-size: 0.79rem;
+    }
+    .bar-track { height: 11px; background: #1a243a; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th {
+      text-align: left; padding: 9px 7px; color: var(--muted); font-size: 0.71rem;
+      text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 9px 7px; border-bottom: 1px solid rgba(38,51,77,0.55); vertical-align: middle; }
+    tr.row-top1 { background: rgba(251,191,36,0.08); }
+    tr.row-top2 { background: rgba(203,213,225,0.06); }
+    tr.row-top3 { background: rgba(251,146,60,0.07); }
+    tr.row-fast-split { box-shadow: inset 4px 0 0 var(--cyan); }
+    tr.row-alert { box-shadow: inset -4px 0 0 var(--red); }
+
+    .trap-pill {
+      display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center;
+      border-radius: 7px; font-weight: 800; font-size: 0.78rem;
+    }
+    .trap-1 { background: #dc2626; color: #fff; }
+    .trap-2 { background: #2563eb; color: #fff; }
+    .trap-3 { background: #f8fafc; color: #0f172a; }
+    .trap-4 { background: #0f172a; color: #f8fafc; border: 1px solid #475569; }
+    .trap-5 { background: #ea580c; color: #fff; }
+    .trap-6 { background: repeating-linear-gradient(45deg,#111,#111 4px,#fff 4px,#fff 8px); color: #fbbf24; text-shadow: 0 1px 2px #000; }
+    .trap-7 { background: #111827; color: #fbbf24; border: 1px solid #fbbf24; }
+    .trap-8 { background: #ec4899; color: #fff; }
+
+    .watch-btn { padding: 4px 8px; font-size: 0.71rem; border-radius: 7px; }
+    .watch-btn.active { background: rgba(239,68,68,0.22); border-color: var(--red); color: #fecaca; }
+
+    .exotics-box {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 11px 14px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(59,130,246,0.12));
+      border: 1px solid rgba(16,185,129,0.35); border-radius: 12px;
+      margin-bottom: 12px; font-size: 0.82rem; align-items: center; justify-content: space-between;
+    }
+    .nr-box {
+      margin-top: 12px; padding: 10px 13px; border-radius: 10px;
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35);
+      font-size: 0.78rem; color: #fca5a5;
+    }
+    .empty-state {
+      text-align: center; padding: 44px 20px; color: var(--muted);
+      border: 1px dashed var(--border); border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <h1>⚡ Zayyan Greyhound Racing — Pro Split &amp; Run-Home Alert Lab</h1>
+      <p>Auto-Detects All 3 Formats + WhatsApp Paste • 🚨 Run-Home Alert Highlight • Auto-Save • 🚨 Cross-Track Alerts</p>
+    </div>
+    <div class="controls-row">
+      <button class="btn-purple" onclick="loadSample('KINSLEY')">Sample 1 (Kinsley)</button>
+      <button class="btn-emerald" onclick="loadSample('AUS')">Sample 2 (AUS)</button>
+      <button class="btn-cyan" onclick="loadSample('HOVE')">Sample 3 (Hove)</button>
+      <button class="btn-gold" onclick="exportSavedJSON()">Export Backup</button>
+      <button class="btn-red" onclick="clearAllSaved()">Reset DB</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <div style="display:flex; flex-direction:column; gap:15px;">
+      <section class="panel">
+        <div class="panel-title">
+          <span>📋 Paste Any Race Data</span>
+          <span id="detectBadge" class="status-pill">Auto-Scan On</span>
+        </div>
+        <textarea id="rawInput" placeholder="Paste Kinsley table, AUS Rug 1-8, UK Hove, or WhatsApp copied data here... Auto-scans instantly!"></textarea>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-primary" style="flex:1;" onclick="scanInput(true)">⚡ Scan &amp; Save</button>
+          <button class="btn-red" onclick="clearInput()">✖ Clear</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span>🔍 Search Saved Predictions</span>
+          <span id="savedCount" class="badge b-purple">0 Saved</span>
+        </div>
+        <input id="searchInput" class="search-box" type="text" placeholder="Search dog, track, trainer, sire..." oninput="renderSavedList()" />
+        <div id="savedList" class="saved-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span>🚨 Watchlist Dogs</span>
+          <span id="watchCount" class="badge b-red">0 Watched</span>
+        </div>
+        <div id="watchlistBox" style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.75rem; color:var(--muted);"></div>
+      </section>
+    </div>
+
+    <main>
+      <div id="alertContainer"></div>
+      <div id="cardsContainer">
+        <div class="empty-state">
+          <h2 style="color:#e2e8f0; margin-bottom:8px;">Paste Any of the 3 Formats to Generate Prediction Card</h2>
+          <p>Supports Kinsley (`Best: | Last: | T:`), AUS (`Rug 1..8`), and Hove (`Tip / Recent races`) — with 🚨 Run-Home Alerts!</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_CARDS = 'gh_lab_cards_v3';
+  const STORAGE_DOGS = 'gh_lab_dogs_v3';
+  const STORAGE_WATCH = 'gh_lab_watch_v3';
+
+  let savedCards = JSON.parse(localStorage.getItem(STORAGE_CARDS) || '[]');
+  let dogHistory = JSON.parse(localStorage.getItem(STORAGE_DOGS) || '{}');
+  let watchlist = JSON.parse(localStorage.getItem(STORAGE_WATCH) || '[]');
+  let activeCardIds = [];
+  let scanTimer = null;
+
+  const rawInput = document.getElementById('rawInput');
+  const detectBadge = document.getElementById('detectBadge');
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[s]));
+  }
+  function normName(name) {
+    return String(name || '').replace(/\(.*?\)/g, '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  }
+  function fmt(n, dec = 2) {
+    return (typeof n === 'number' && isFinite(n)) ? n.toFixed(dec) : '—';
+  }
+  function avg(arr) {
+    return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  }
+
+  function cleanLines(text) {
+    return text.split(/\r?\n/).map(line =>
+      line.replace(/^\[?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*[AP]M)?\]?\s*[^:\n]{1,40}:\s*/i, '').trim()
+    );
+  }
+
+  rawInput.addEventListener('input', () => {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => {
+      if (rawInput.value.trim().length > 35) scanInput(true);
+    }, 220);
+  });
+
+  window.clearInput = function() {
+    rawInput.value = '';
+    detectBadge.textContent = 'Cleared';
+  };
+
+  window.clearAllSaved = function() {
+    if (!confirm('Reset all saved Prediction Cards, Dog History, and Watchlist?')) return;
+    savedCards = []; dogHistory = {}; watchlist = []; activeCardIds = [];
+    persist(); renderSavedList(); renderWatchlist();
+    document.getElementById('alertContainer').innerHTML = '';
+    document.getElementById('cardsContainer').innerHTML = '<div class="empty-state">Saved database cleared. Paste race data to start fresh.</div>';
+  };
+
+  function persist() {
+    localStorage.setItem(STORAGE_CARDS, JSON.stringify(savedCards));
+    localStorage.setItem(STORAGE_DOGS, JSON.stringify(dogHistory));
+    localStorage.setItem(STORAGE_WATCH, JSON.stringify(watchlist));
+  }
+
+  // ================= PARSER 1: KINSLEY / SPORTING LIFE TABULAR =================
+  function parseKinsley(text) {
+    const lines = cleanLines(text);
+    const dogs = [], nonRunners = [], seenDogs = new Set();
+    let inNonRunners = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (/^Non\s+Runners$/i.test(l)) { inNonRunners = true; continue; }
+      if (/^(?:Rug|Box)\s+\d+$/i.test(l) || /^Recent races$/i.test(l)) { inNonRunners = false; }
+
+      const nameMatch = l.match(/^([A-Za-z0-9' .-]+?(?:\s*\(W\))?)\(([db])\s*-\s*([a-z]+)\)$/i);
+      if (!nameMatch) continue;
+
+      const lookAhead = lines.slice(i + 1, i + 6).join('\n');
+      if (!/Best:/i.test(lookAhead) && !/DATE\s+TRACK\s+DIST/i.test(lookAhead)) continue;
+
+      const name = nameMatch[1].trim();
+      let trap = null;
+      for (let b = 1; b <= 3 && i - b >= 0; b++) {
+        if (/^[1-8]$/.test(lines[i - b])) { trap = parseInt(lines[i - b], 10); break; }
+      }
+      if (trap === null) trap = dogs.length + 1;
+
+      let end = lines.length;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^Non\s+Runners$/i.test(lines[j]) || /^(?:Rug|Box)\s+\d+$/i.test(lines[j])) { end = j; break; }
+        if (/^([A-Za-z0-9' .-]+?(?:\s*\(W\))?)\(([db])\s*-\s*([a-z]+)\)$/i.test(lines[j])) {
+          end = Math.max(i + 1, j - 1); break;
+        }
+      }
+
+      const block = lines.slice(i, end);
+      const hasRaceRows = block.some(bl => /^\d{2}\/\d{2}\/\d{2,4}\t/.test(bl));
+      if (inNonRunners && !hasRaceRows) {
+        if (!nonRunners.some(n => normName(n.name) === normName(name))) {
+          nonRunners.push({ trap, name, info: lines[i + 1] || '' });
+        }
+        continue;
+      }
+      if (hasRaceRows) inNonRunners = false;
+
+      const key = `${normName(name)}_${trap}`;
+      if (seenDogs.has(key)) continue;
+
+      const dog = {
+        format: 'KINSLEY', trap, name, tip: '', trainer: '', sire: '', dam: '',
+        career: '', winPct: 0, placePct: 0, sourceRating: null,
+        races: [], bestWinTimesText: [], careerBestSplitDist: null, careerBestTimeDist: null
+      };
+
+      const seenRaceRows = new Set();
+      let wins = 0, places = 0;
+
+      for (const bl of block) {
+        if (/^Best:/i.test(bl)) {
+          const tM = bl.match(/T:\s*([^|]+)/i);
+          if (tM) dog.trainer = tM[1].trim();
+          const parts = bl.split('|');
+          const lastPart = parts[parts.length - 1] || '';
+          if (lastPart.includes('/') && !/Best:|Last:|T:/i.test(lastPart)) {
+            const [s, d] = lastPart.split('/');
+            dog.sire = (s || '').trim(); dog.dam = (d || '').trim();
+          }
+          const bestM = bl.match(/Best:\s*(\d+\.\d+)s/i);
+          if (bestM) dog.careerBestTimeDist = parseFloat(bestM[1]);
+        }
+        if (/^Form:/i.test(bl)) dog.career = bl;
+
+        if (/^\d{2}\/\d{2}\/\d{2,4}\t/.test(bl)) {
+          const cols = bl.split('\t');
+          if (cols.length >= 6) {
+            const date = cols[0].trim(), track = (cols[1] || '').trim();
+            const dist = parseInt((cols[2] || '').replace(/[^\d]/g, ''), 10);
+            const rTrap = parseInt((cols[3] || '').trim(), 10);
+            const split = parseFloat((cols[4] || '').replace(/[^\d.]/g, ''));
+            const pos = parseInt((cols[5] || '').trim(), 10);
+            const btn = (cols[6] || '').trim();
+            const time = parseFloat((cols[8] || '').replace(/[^\d.]/g, ''));
+
+            const rowKey = `${date}|${track}|${dist}|${pos}|${isNaN(time)?'':time}`;
+            if (!seenRaceRows.has(rowKey) && track && !isNaN(dist)) {
+              seenRaceRows.add(rowKey);
+              if (pos === 1) wins++;
+              else if (pos === 2 || pos === 3) places++;
+              dog.races.push({
+                date, track, dist, grade: '-', box: isNaN(rTrap) ? trap : rTrap,
+                pos: isNaN(pos) ? null : pos, btn,
+                rawTime: isNaN(time) ? null : time, adjTime: isNaN(time) ? null : time,
+                split: (!isNaN(split) && split > 0) ? split : null
+              });
+            }
+          }
+        }
+      }
+
+      if (dog.races.length > 0) {
+        dog.winPct = (wins / dog.races.length) * 100;
+        dog.placePct = ((wins + places) / dog.races.length) * 100;
+        seenDogs.add(key); dogs.push(dog);
+      }
+    }
+    return { dogs, nonRunners };
+  }
+
+  // ================= PARSER 2: UK HOVE VERTICAL =================
+  function parseHove(text) {
+    const lines = cleanLines(text);
+    const dogs = [], seenDogs = new Set();
+
+    for (let i = 0; i < lines.length; i++) {
+      const nameMatch = lines[i].match(/^([A-Za-z0-9' .-]+?(?:\s*\(W\))?)\(([db])\s*-\s*([a-z]+)\)$/i);
+      if (!nameMatch) continue;
+
+      const lookAhead = lines.slice(i + 1, i + 12).join('\n');
+      if (/Best:/i.test(lookAhead) || /DATE\s+TRACK\s+DIST/i.test(lookAhead)) continue;
+      if (!/Profile|Recent races|Toggle/i.test(lookAhead)) continue;
+
+      const fullName = nameMatch[1].trim();
+      let trap = null, tip = '';
+      for (let back = 1; back <= 4 && i - back >= 0; back++) {
+        if (/^Tip\s+\d+$/i.test(lines[i - back])) tip = lines[i - back];
+        if (/^[1-8]$/.test(lines[i - back]) && trap === null) trap = parseInt(lines[i - back], 10);
+      }
+      if (trap === null) trap = dogs.length + 1;
+      const key = `${normName(fullName)}_${trap}`;
+      if (seenDogs.has(key)) continue;
+
+      let end = lines.length;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^(?:Rug|Box)\s+\d+$/i.test(lines[j])) { end = j; break; }
+        if (/^([A-Za-z0-9' .-]+?(?:\s*\(W\))?)\(([db])\s*-\s*([a-z]+)\)$/i.test(lines[j])) {
+          end = Math.max(i + 1, j - 3); break;
+        }
+      }
+
+      const block = lines.slice(i, end);
+      const dog = {
+        format: 'UK-HOVE', trap, name: fullName, tip,
+        trainer: '', sire: '', dam: '', career: '', winPct: 0, placePct: 0,
+        sourceRating: null, races: [], bestWinTimesText: [],
+        careerBestSplitDist: null, careerBestTimeDist: null
+      };
+
+      for (let k = 0; k < block.length; k++) {
+        const l = block[k];
+        if (l.startsWith('Trainer:')) dog.trainer = l.replace('Trainer:', '').trim();
+        else if (l.startsWith('Sire:')) dog.sire = l.replace('Sire:', '').trim();
+        else if (l.startsWith('Dam:')) dog.dam = l.replace('Dam:', '').trim();
+        else if (/^\d+\s+wins\s+\d+\s+runs/i.test(l)) {
+          dog.career = l;
+          const m = l.match(/(\d+)\s+wins\s+(\d+)\s+runs\s+(\d+)\s+places/i);
+          if (m && +m[2] > 0) {
+            dog.winPct = (+m[1] / +m[2]) * 100;
+            dog.placePct = ((+m[1] + +m[3]) / +m[2]) * 100;
+          }
+        }
+        else if (/^\d{2,3}$/.test(l) && k + 2 < block.length && /^\d{1,3}$/.test(block[k + 1]) && block[k + 2] === '%') {
+          dog.sourceRating = parseInt(l, 10);
+        }
+
+        if (/^\d{2}\s+[A-Za-z]{3}\s+\d{2,4}$/.test(l) && k + 10 < block.length) {
+          const track = block[k + 1], dist = parseInt(block[k + 2], 10), grade = block[k + 3];
+          const rTrap = parseInt(block[k + 4], 10), pos = parseInt(block[k + 6], 10), btn = block[k + 7];
+          const winTi = parseFloat(block[k + 8]), adjTi = parseFloat(block[k + 9]), split = parseFloat(block[k + 10]);
+
+          if (track && !isNaN(dist)) {
+            const actualTime = !isNaN(adjTi) ? adjTi : (!isNaN(winTi) ? winTi : null);
+            dog.races.push({
+              date: l, track, dist, grade, box: isNaN(rTrap) ? dog.trap : rTrap,
+              pos: isNaN(pos) ? null : pos, btn,
+              rawTime: isNaN(winTi) ? null : winTi, adjTime: actualTime,
+              split: isNaN(split) ? null : split
+            });
+          }
+        }
+      }
+      if (dog.races.length > 0) { seenDogs.add(key); dogs.push(dog); }
+    }
+    return dogs;
+  }
+
+  // ================= PARSER 3: AUS TABFORM =================
+  function parseAUS(text) {
+    const lines = cleanLines(text);
+    const dogs = [], seenDogs = new Set();
+
+    for (let i = 0; i < lines.length; i++) {
+      const rugMatch = lines[i].match(/^(?:Rug|Box)\s+(\d+)$/i);
+      if (!rugMatch) continue;
+
+      const trap = parseInt(rugMatch[1], 10);
+      const name = (lines[i + 1] || '').trim();
+      if (!name) continue;
+      const key = `${normName(name)}_${trap}`;
+      if (seenDogs.has(key)) continue;
+
+      let end = lines.length;
+      for (let j = i + 2; j < lines.length; j++) {
+        if (/^(?:Rug|Box)\s+\d+$/i.test(lines[j]) || /^([A-Za-z0-9' .-]+?)\(([db])\s*-\s*([a-z]+)\)$/i.test(lines[j])) {
+          end = j; break;
+        }
+      }
+
+      const block = lines.slice(i, end);
+      const dog = {
+        format: 'AUS', trap, name, tip: '', trainer: '', sire: '', dam: '',
+        career: '', winPct: 0, placePct: 0, sourceRating: null,
+        races: [], bestWinTimesText: [], careerBestSplitDist: null, careerBestTimeDist: null
+      };
+
+      for (let k = 0; k < block.length; k++) {
+        const l = block[k];
+        if (/^[A-Z&\s]+\/\s*(?:Dog|Bitch)/i.test(l) && l.includes(' x ')) {
+          const p = l.split(' x ');
+          dog.sire = p[0].split(/\s+/).slice(-3).join(' ').trim();
+          dog.dam = (p[1] || '').trim();
+        }
+        if (l.startsWith('Trainer:')) dog.trainer = l.replace('Trainer:', '').trim();
+        if (l === 'Rating:' && block[k + 1]) dog.sourceRating = parseFloat(block[k + 1]);
+        if (l === 'Best Win Times:') {
+          for (let w = k + 1; w < block.length && w <= k + 8; w++) {
+            if (/^Rating:/i.test(block[w])) break;
+            if (/\d+\.\d+/.test(block[w])) dog.bestWinTimesText.push(block[w]);
+          }
+        }
+        if (l === 'Overall:' && block[k + 1]) dog.career = block[k + 1];
+        if (/^W:\s*\d+%/.test(l) && dog.winPct === 0) dog.winPct = parseFloat(l.match(/(\d+)/)[1]);
+        if (/^P:\s*\d+%/.test(l) && dog.placePct === 0) dog.placePct = parseFloat(l.match(/(\d+)/)[1]);
+        if (l === 'Best 1st Sec/Dist:' && block[k + 1]) {
+          const v = parseFloat(block[k + 1]); if (!isNaN(v) && v > 0) dog.careerBestSplitDist = v;
+        }
+        if (l === 'Best Time Trk/Dist:' && block[k + 1]) {
+          const v = parseFloat(block[k + 1]); if (!isNaN(v) && v > 0) dog.careerBestTimeDist = v;
+        }
+
+        if (/^\d{2}\/\d{2}\/\d{2,4}$/.test(l) && k + 1 < block.length) {
+          const cols = block[k + 1].split('\t');
+          if (cols.length >= 10) {
+            const posM = (cols[0] || '').trim().match(/^(\d+)/), pos = posM ? parseInt(posM[1], 10) : null;
+            const boxM = (cols[1] || '').match(/(\d+)/), rBox = boxM ? parseInt(boxM[1], 10) : trap;
+            const track = (cols[3] || '').trim(), dist = parseInt((cols[4] || '').trim(), 10), grade = (cols[5] || '').trim();
+            const rawT = parseFloat((cols[6] || '').trim()), sect = parseFloat((cols[9] || '').trim()), newT = parseFloat((cols[12] || '').trim());
+            const actualTime = (!isNaN(newT) && newT > 0) ? newT : ((!isNaN(rawT) && rawT > 0) ? rawT : null);
+
+            if (track && !isNaN(dist)) {
+              dog.races.push({
+                date: l, track, dist, grade, box: rBox, pos, btn: (cols[2] || '').trim(),
+                rawTime: (!isNaN(rawT) && rawT > 0) ? rawT : null, adjTime: actualTime,
+                split: (!isNaN(sect) && sect > 0) ? sect : null
+              });
+            }
+          }
+        }
+      }
+      if (dog.races.length > 0 || dog.careerBestTimeDist) { seenDogs.add(key); dogs.push(dog); }
+    }
+    return dogs;
+  }
+
+  // ================= TARGET TRACK & DISTANCE + ANALYSIS =================
+  function determineTarget(dogs, format) {
+    if (format === 'AUS') {
+      const pairScore = {};
+      dogs.forEach(d => {
+        if (d.careerBestTimeDist) {
+          d.races.forEach(r => {
+            if (r.rawTime && Math.abs(r.rawTime - d.careerBestTimeDist) < 1.2) {
+              const k = `${r.track}|${r.dist}`; pairScore[k] = (pairScore[k] || 0) + 5;
+            }
+          });
+        }
+        d.races.forEach(r => { const k = `${r.track}|${r.dist}`; pairScore[k] = (pairScore[k] || 0) + 1; });
+      });
+      const best = Object.entries(pairScore).sort((a, b) => b[1] - a[1])[0]?.[0] || 'RIC|401';
+      const [trk, dStr] = best.split('|');
+      return { targetTrack: trk, targetDist: parseInt(dStr, 10) };
+    }
+    const trkCount = {}, distCount = {};
+    dogs.forEach(d => d.races.forEach(r => {
+      trkCount[r.track] = (trkCount[r.track] || 0) + 1;
+      distCount[r.dist] = (distCount[r.dist] || 0) + 1;
+    }));
+    const targetTrack = Object.entries(trkCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Track';
+    const targetDist = parseInt(Object.entries(distCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 462, 10);
+    return { targetTrack, targetDist };
+  }
+
+  function analyzeCard(dogs, format, nonRunners = [], overrideDist = null) {
+    const autoMeta = determineTarget(dogs, format);
+    const targetTrack = autoMeta.targetTrack;
+    const targetDist = overrideDist || autoMeta.targetDist;
+    const allDists = Array.from(new Set(dogs.flatMap(d => d.races.map(r => r.dist)))).sort((a, b) => a - b);
+
+    const analyzed = dogs.map(dog => {
+      const allSplits = dog.races.map(r => r.split).filter(v => v !== null && v > 0);
+      const allTimes = dog.races.map(r => r.adjTime).filter(v => v !== null && v > 0);
+
+      const distRaces = dog.races.filter(r => r.dist === targetDist);
+      const distSplits = distRaces.map(r => r.split).filter(v => v !== null && v > 0);
+      const distTimes = distRaces.map(r => r.adjTime).filter(v => v !== null && v > 0);
+
+      const avgSplitDist = avg(distSplits);
+      const last5SplitDist = avg(distSplits.slice(0, 5));
+      const avgSplitAll = avg(allSplits);
+      const effectiveSplitAvg = avgSplitDist ?? dog.careerBestSplitDist ?? null;
+      const bestSplitDist = distSplits.length ? Math.min(...distSplits) : (dog.careerBestSplitDist ?? (allSplits.length ? Math.min(...allSplits) : null));
+
+      const avgTimeDist = avg(distTimes);
+      const avgTimeAll = avg(allTimes);
+      const lastBestTimeDist = distTimes.length ? Math.min(...distTimes) : (dog.careerBestTimeDist ?? null);
+
+      const winDist = distRaces.filter(r => r.pos === 1 && (r.adjTime || r.rawTime));
+      const winAny = dog.races.filter(r => r.pos === 1 && (r.adjTime || r.rawTime));
+      let lastWinTime = null, lastWinLabel = 'None in recent form';
+      if (winDist.length) {
+        lastWinTime = winDist[0].adjTime || winDist[0].rawTime;
+        lastWinLabel = `${fmt(lastWinTime)}s (${winDist[0].track} ${winDist[0].dist}m, ${winDist[0].date})`;
+      } else if (winAny.length) {
+        lastWinTime = winAny[0].adjTime || winAny[0].rawTime;
+        lastWinLabel = `${fmt(lastWinTime)}s (${winAny[0].track} ${winAny[0].dist}m, ${winAny[0].date})`;
+      } else if (dog.bestWinTimesText.length) {
+        const m = dog.bestWinTimesText[0].match(/(\d+\.\d+)/);
+        if (m) lastWinTime = parseFloat(m[1]);
+        lastWinLabel = `PB: ${dog.bestWinTimesText[0]}`;
+      }
+
+      const runHomes = distRaces.filter(r => r.adjTime && r.split).map(r => r.adjTime - r.split);
+      const avgRunHome = avg(runHomes);
+
+      let splitTrend = 'steady';
+      if (last5SplitDist !== null && avgSplitDist !== null) {
+        if (last5SplitDist <= avgSplitDist - 0.03) splitTrend = 'hot';
+        else if (last5SplitDist >= avgSplitDist + 0.05) splitTrend = 'cold';
+      }
+
+      let isClassDrop = false;
+      const grades = distRaces.map(r => r.grade).filter(Boolean);
+      if (grades.length >= 2) {
+        const g0 = grades[0].match(/^A(\d+)$/i);
+        const gPrev = grades.slice(1).map(g => g.match(/^A(\d+)$/i)).filter(Boolean);
+        if (g0 && gPrev.some(p => parseInt(p[1], 10) < parseInt(g0[1], 10))) isClassDrop = true;
+      }
+      if (dog.races.some(r => /4\/5|X45|X34|NG/i.test(r.grade)) && dog.races[0]?.grade === '5') isClassDrop = true;
+
+      const recentPos = dog.races.slice(0, 5).map(r => r.pos).filter(p => p !== null);
+      const avgPos = avg(recentPos);
+
+      return {
+        ...dog, targetTrack, targetDist, distRunCount: distRaces.length,
+        avgSplitDist, last5SplitDist, avgSplitAll, effectiveSplitAvg, bestSplitDist,
+        avgTimeDist, avgTimeAll, lastBestTimeDist, lastWinTime, lastWinLabel,
+        avgRunHome, splitTrend, isClassDrop, avgPos
+      };
+    });
+
+    const validSplits = analyzed.map(d => d.effectiveSplitAvg).filter(v => v !== null);
+    const minSplit = validSplits.length ? Math.min(...validSplits) : 0;
+    const maxSplit = validSplits.length ? Math.max(...validSplits) : 1;
+
+    const validTimes = analyzed.map(d => d.avgTimeDist ?? d.lastBestTimeDist).filter(v => v !== null);
+    const minTime = validTimes.length ? Math.min(...validTimes) : 0;
+    const maxTime = validTimes.length ? Math.max(...validTimes) : 1;
+
+    const validRH = analyzed.map(d => d.avgRunHome).filter(v => v !== null);
+    const minRH = validRH.length ? Math.min(...validRH) : null;
+    const maxRH = validRH.length ? Math.max(...validRH) : null;
+
+    const sortedBySplit = [...analyzed].filter(d => d.effectiveSplitAvg !== null).sort((a, b) => a.effectiveSplitAvg - b.effectiveSplitAvg);
+    const fastSplitCut = sortedBySplit.length ? sortedBySplit[Math.min(1, sortedBySplit.length - 1)].effectiveSplitAvg : null;
+
+    // Rank Run-Home speeds & set Run-Home Alert 🚨 for top finishers
+    const sortedRH = [...analyzed].filter(d => d.avgRunHome !== null).sort((a, b) => a.avgRunHome - b.avgRunHome);
+    sortedRH.forEach((d, idx) => { d.rhRank = idx + 1; });
+    const rhAlertCut = sortedRH.length >= 4 ? sortedRH[1].avgRunHome : (sortedRH[0]?.avgRunHome ?? null);
+
+    // Properly normalized 0-100 composite rating (no 99/100 clamping ties!)
+    analyzed.forEach(d => {
+      let score = 20; // Base
+
+      // 1. Split Speed (0 - 22 pts)
+      if (d.effectiveSplitAvg !== null && maxSplit > minSplit) {
+        score += (1 - (d.effectiveSplitAvg - minSplit) / (maxSplit - minSplit)) * 22;
+      } else if (d.effectiveSplitAvg !== null) score += 11;
+
+      // 2. Finish Time Speed (0 - 26 pts)
+      const tVal = d.avgTimeDist ?? d.lastBestTimeDist;
+      if (tVal !== null && maxTime > minTime) {
+        score += (1 - (tVal - minTime) / (maxTime - minTime)) * 26;
+      } else if (tVal !== null) score += 12;
+
+      // 3. Run-Home Speed (0 - 10 pts)
+      if (d.avgRunHome !== null && maxRH !== null && minRH !== null && maxRH > minRH) {
+        score += (1 - (d.avgRunHome - minRH) / (maxRH - minRH)) * 10;
+      } else if (d.avgRunHome !== null) score += 5;
+
+      // 4. Form & Win/Place % (0 - 14 pts)
+      score += Math.min(7, (d.winPct * 0.16) + (d.placePct * 0.06));
+      if (d.avgPos !== null) score += Math.max(0, Math.min(7, (6 - d.avgPos) * 1.5));
+
+      // 5. Source Rating (0 - 5 pts)
+      if (d.sourceRating) score += Math.max(0, Math.min(5, ((d.sourceRating - 50) / 50) * 5));
+
+      // 6. Tactical bonuses (0 - 3 pts)
+      if (d.isClassDrop) score += 1.5;
+      if (d.races[0]?.pos === 1) score += 1.5;
+      if (d.distRunCount === 0 && !d.careerBestTimeDist) score -= 8;
+
+      d.rating = Math.max(25, Math.min(98, Math.round(score)));
+      d.isFastSplit = fastSplitCut !== null && d.effectiveSplitAvg !== null && d.effectiveSplitAvg <= fastSplitCut;
+      d.isBestCloser = minRH !== null && d.avgRunHome !== null && Math.abs(d.avgRunHome - minRH) < 0.05;
+      d.isRunHomeAlert = rhAlertCut !== null && d.avgRunHome !== null && (d.avgRunHome <= rhAlertCut || d.avgRunHome <= minRH + 0.06);
+    });
+
+    const ranked = [...analyzed].sort((a, b) => b.rating - a.rating);
+    ranked.forEach((d, idx) => { d.rank = idx + 1; });
+
+    const expSum = ranked.reduce((s, d) => s + Math.exp(d.rating / 8), 0);
+    ranked.forEach(d => {
+      d.winProb = (Math.exp(d.rating / 8) / expSum) * 100;
+      d.fairOdds = 100 / Math.max(2, d.winProb);
+    });
+
+    return {
+      id: `${format}_${targetTrack}_${targetDist}_${ranked.map(d => normName(d.name)).sort().join('_')}`,
+      createdAt: new Date().toISOString(),
+      format, targetTrack, targetDist, allDists, dogs: ranked, nonRunners
+    };
+  }
+
+  // ================= MAIN SCAN + AUTO-SAVE + ALERT =================
+  window.scanInput = function(save = true) {
+    const text = rawInput.value.trim();
+    if (!text) return;
+
+    const kRes = parseKinsley(text), ausDogs = parseAUS(text), hoveDogs = parseHove(text);
+    const cards = [];
+    if (kRes.dogs.length >= 1) cards.push(analyzeCard(kRes.dogs, 'KINSLEY', kRes.nonRunners));
+    if (ausDogs.length >= 1) cards.push(analyzeCard(ausDogs, 'AUS'));
+    if (hoveDogs.length >= 1) cards.push(analyzeCard(hoveDogs, 'UK-HOVE'));
+
+    if (!cards.length) { detectBadge.textContent = 'Format Not Recognized'; return; }
+
+    detectBadge.textContent = `Detected: ${cards.map(c => `${c.format} (${c.targetTrack} ${c.targetDist}m)`).join(' + ')}`;
+
+    const alerts = [];
+    cards.forEach(card => {
+      card.dogs.forEach(d => {
+        const key = normName(d.name);
+        const prev = (dogHistory[key] || []).filter(p => p.cardId !== card.id);
+        const isWatched = watchlist.includes(key);
+        if (prev.length > 0 || isWatched) {
+          d.hasAlert = true; d.isWatched = isWatched;
+          alerts.push({ dog: d.name, trap: d.trap, current: `${card.targetTrack} ${card.targetDist}m`, isWatched, prev: prev[0] || null });
+        }
+      });
+    });
+
+    if (save) {
+      cards.forEach(card => {
+        const idx = savedCards.findIndex(c => c.id === card.id);
+        if (idx >= 0) savedCards[idx] = card; else savedCards.unshift(card);
+        card.dogs.forEach(d => {
+          const key = normName(d.name);
+          if (!dogHistory[key]) dogHistory[key] = [];
+          const entry = {
+            cardId: card.id, name: d.name, track: card.targetTrack, dist: card.targetDist,
+            rank: d.rank, rating: d.rating, avgSplit: d.effectiveSplitAvg,
+            bestTime: d.lastBestTimeDist, lastWinTime: d.lastWinTime, date: new Date().toLocaleDateString()
+          };
+          const hIdx = dogHistory[key].findIndex(x => x.cardId === card.id);
+          if (hIdx >= 0) dogHistory[key][hIdx] = entry; else dogHistory[key].unshift(entry);
+        });
+      });
+      persist();
+    }
+
+    activeCardIds = cards.map(c => c.id);
+    renderAlerts(alerts);
+    renderCards(cards);
+    renderSavedList();
+    renderWatchlist();
+  };
+
+  window.switchDist = function(cardId, distStr) {
+    const card = savedCards.find(c => c.id === cardId);
+    if (!card) return;
+    const updated = analyzeCard(card.dogs.map(d => ({ ...d })), card.format, card.nonRunners || [], parseInt(distStr, 10));
+    updated.id = card.id; updated.createdAt = card.createdAt;
+    const idx = savedCards.findIndex(c => c.id === cardId);
+    if (idx >= 0) savedCards[idx] = updated;
+    persist();
+    renderCards(activeCardIds.map(id => savedCards.find(c => c.id === id)).filter(Boolean));
+  };
+
+  window.toggleWatch = function(name) {
+    const key = normName(name);
+    if (watchlist.includes(key)) watchlist = watchlist.filter(x => x !== key);
+    else watchlist.push(key);
+    persist(); renderWatchlist();
+    const cur = activeCardIds.map(id => savedCards.find(c => c.id === id)).filter(Boolean);
+    if (cur.length) renderCards(cur);
+  };
+
+  function renderAlerts(alerts) {
+    const box = document.getElementById('alertContainer');
+    if (!alerts.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `
+      <div class="alert-banner">
+        <div class="alert-title">🚨 RETURNING / WATCHLIST DOG ALERT (${alerts.length} Match${alerts.length>1?'es':''} Found!)</div>
+        ${alerts.map(a => `
+          <div class="alert-item">
+            <b>🚨 ${esc(a.dog)}</b> (Trap ${a.trap} @ ${esc(a.current)})
+            ${a.isWatched ? '<span class="badge b-red">⭐ WATCHLIST</span>' : ''}
+            ${a.prev ? ` — Seen at <b>${esc(a.prev.track)} ${a.prev.dist}m</b> (${esc(a.prev.date)}) | Prev #${a.prev.rank} (${a.prev.rating}/100) | Split: <b>${fmt(a.prev.avgSplit)}s</b> | Best: <b>${fmt(a.prev.bestTime)}s</b>` : ''}
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  function renderCards(cards) {
+    const container = document.getElementById('cardsContainer');
+    if (!cards.length) return;
+
+    container.innerHTML = cards.map(card => {
+      const top3 = card.dogs.slice(0, 3);
+      const validSp = card.dogs.map(d => d.effectiveSplitAvg).filter(v => v !== null);
+      const minSp = validSp.length ? Math.min(...validSp) : 1;
+      const maxSp = validSp.length ? Math.max(...validSp) : 2;
+      const fastestBreaker = [...card.dogs].filter(d => d.effectiveSplitAvg !== null).sort((a, b) => a.effectiveSplitAvg - b.effectiveSplitAvg)[0];
+      const rhAlerts = [...card.dogs].filter(d => d.isRunHomeAlert).sort((a, b) => a.avgRunHome - b.avgRunHome);
+
+      return `
+      <article class="race-card">
+        <div class="race-header">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:800;">🏁 ${esc(card.targetTrack)} — ${card.targetDist}m Prediction Card</h2>
+            <div class="race-meta" style="margin-top:6px;">
+              <span class="badge b-purple">${esc(card.format)} FORMAT</span>
+              <span class="badge b-cyan">Traps: ${card.dogs.map(d=>d.trap).join(', ')} (${card.dogs.length} Runners)</span>
+              <span class="badge b-emerald">Auto-Saved ✓</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:0.75rem; color:var(--muted);">Distance:</label>
+            <select onchange="switchDist('${esc(card.id)}', this.value)">
+              ${card.allDists.map(dist => `<option value="${dist}" ${dist===card.targetDist?'selected':''}>${dist}m</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="exotics-box">
+          <div>
+            <strong style="color:#6ee7b7;">🎯 Top-3 Trifecta Box:</strong>
+            <span style="font-weight:800; margin-left:6px;">${top3.map(d => `#${d.trap} ${esc(d.name)}`).join('  •  ')}</span>
+          </div>
+          ${fastestBreaker ? `<span class="badge b-cyan">⚡ Fastest Split Avg: #${fastestBreaker.trap} ${esc(fastestBreaker.name)} (${fmt(fastestBreaker.effectiveSplitAvg)}s)</span>` : ''}
+        </div>
+
+        ${rhAlerts.length ? `
+        <div class="rh-strip">
+          <span class="badge b-rh-alert">🚨 RUN-HOME ALERT (Strongest Finishers)</span>
+          <span>${rhAlerts.map(d => `<b>#${d.trap} ${esc(d.name)}</b> (<span class="c-rh-hot">${fmt(d.avgRunHome)}s</span>)`).join('  •  ')}</span>
+        </div>` : ''}
+
+        <div class="podium-grid">
+          ${top3.map((d, idx) => `
+            <div class="podium-card podium-${idx+1}">
+              <div class="podium-head">
+                <div>
+                  <span class="badge ${idx===0?'b-gold':idx===1?'b-silver':'b-bronze'}">${idx===0?'🥇 #1 BEST':idx===1?'🥈 #2 CONTENDER':'🥉 #3 VALUE'}</span>
+                  ${d.isFastSplit ? '<span class="badge b-cyan">⚡ Fast Split</span>' : ''}
+                  ${d.isRunHomeAlert ? '<span class="badge b-rh-alert">🚨 RUN-HOME</span>' : ''}
+                  ${d.hasAlert ? '<span class="badge b-red">🚨 ALERT</span>' : ''}
+                </div>
+                <div class="rating-ring">${d.rating}/100</div>
+              </div>
+              <div class="dog-title"><span class="trap-pill trap-${Math.min(8, d.trap)}">${d.trap}</span> ${esc(d.name)}</div>
+              <div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">T: ${esc(d.trainer || '—')} • Win: <b style="color:#fff">${fmt(d.winProb,1)}%</b> ($${fmt(d.fairOdds)})</div>
+              <div class="stat-mini-grid">
+                <div class="stat-mini"><span>${card.targetDist}m Split Avg</span><b class="c-cyan">${fmt(d.effectiveSplitAvg)}s</b> (Best ${fmt(d.bestSplitDist)}s)</div>
+                <div class="stat-mini"><span>Last Best Time</span><b class="c-purple">${fmt(d.lastBestTimeDist)}s</b></div>
+                <div class="stat-mini"><span>Last Win Time</span><b class="c-emerald">${fmt(d.lastWinTime)}s</b></div>
+                <div class="stat-mini ${d.isRunHomeAlert?'rh-alert-mini':''}"><span>${d.isRunHomeAlert?'🚨 Run-Home Alert':'Run-Home Speed'}</span><b class="${d.isRunHomeAlert?'c-rh-hot':'c-blue'}">${d.isRunHomeAlert?'🚨 ':''}${fmt(d.avgRunHome)}s</b></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="speed-map">
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px; color:#67e8f9;">
+            ⚡ First-Bend Early Pace Clash Map (${card.targetDist}m Split Avg)
+          </div>
+          ${[...card.dogs].sort((a,b)=>(a.effectiveSplitAvg??99)-(b.effectiveSplitAvg??99)).map(d => {
+            let pct = 15;
+            if (d.effectiveSplitAvg !== null) pct = maxSp > minSp ? 98 - ((d.effectiveSplitAvg - minSp)/(maxSp - minSp))*62 : 85;
+            const bg = d.isFastSplit ? 'linear-gradient(90deg, #06b6d4, #10b981)' : 'linear-gradient(90deg, #475569, #64748b)';
+            return `
+            <div class="speed-bar-row">
+              <div><span class="trap-pill trap-${Math.min(8, d.trap)}" style="width:20px;height:20px;font-size:0.68rem;">${d.trap}</span> <b>${esc(d.name)}</b></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(0)}%; background:${bg};"></div></div>
+              <div class="c-cyan" style="text-align:right;">${d.effectiveSplitAvg !== null ? fmt(d.effectiveSplitAvg)+'s' : 'N/A'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th><th>Trap</th><th>Dog &amp; Signals</th>
+                <th>${card.targetDist}m Split Avg</th><th>Last-5 Split</th><th>Best Split</th>
+                <th>Avg Time</th><th>Last Best</th><th>Last Win Time</th><th>🚨 Run-Home</th><th>Rating</th><th>Watch</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${card.dogs.map(d => {
+                const rc = [d.rank===1?'row-top1':d.rank===2?'row-top2':d.rank===3?'row-top3':'', d.isFastSplit?'row-fast-split':'', d.hasAlert?'row-alert':''].join(' ');
+                const isW = watchlist.includes(normName(d.name));
+                return `
+                <tr class="${rc}">
+                  <td><span class="badge ${d.rank===1?'b-gold':d.rank===2?'b-silver':d.rank===3?'b-bronze':'b-blue'}">#${d.rank}</span></td>
+                  <td><span class="trap-pill trap-${Math.min(8, d.trap)}">${d.trap}</span></td>
+                  <td>
+                    <div style="font-weight:700; color:#fff;">${esc(d.name)}</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">
+                      ${d.isFastSplit ? '<span class="badge b-cyan">⚡ LOW SPLIT AVG</span>' : ''}
+                      ${d.isRunHomeAlert ? '<span class="badge b-rh-alert">🚨 RUN-HOME ALERT</span>' : ''}
+                      ${d.splitTrend==='hot' ? '<span class="badge b-emerald">🔥 HOT BREAK</span>' : ''}
+                      ${d.isClassDrop ? '<span class="badge b-indigo">🔽 CLASS DROP</span>' : ''}
+                      ${d.hasAlert ? '<span class="badge b-red">🚨 DOG ALERT</span>' : ''}
+                    </div>
+                  </td>
+                  <td class="c-cyan">${fmt(d.effectiveSplitAvg)}s <span style="color:var(--muted);font-weight:400;font-size:0.69rem;">(${d.distRunCount?d.distRunCount+'r':'PB'})</span></td>
+                  <td>${fmt(d.last5SplitDist)}s</td>
+                  <td class="c-cyan">${fmt(d.bestSplitDist)}s</td>
+                  <td>${fmt(d.avgTimeDist ?? d.avgTimeAll)}s</td>
+                  <td class="c-purple">${fmt(d.lastBestTimeDist)}s</td>
+                  <td><span class="c-emerald">${fmt(d.lastWinTime)}s</span><div style="font-size:0.67rem;color:var(--muted);">${esc(d.lastWinLabel)}</div></td>
+                  <td class="${d.isRunHomeAlert?'rh-alert-cell':''}">
+                    <span class="${d.isRunHomeAlert?'c-rh-hot':'c-blue'}">${d.isRunHomeAlert?'🚨 ':''}${fmt(d.avgRunHome)}s</span>
+                    ${d.rhRank ? `<div style="font-size:0.66rem;color:${d.isRunHomeAlert?'#fca5a5':'var(--muted)'};">#${d.rhRank} Finisher</div>` : ''}
+                  </td>
+                  <td><span class="badge b-gold">${d.rating}/100</span><div style="font-size:0.67rem;color:var(--muted);">$${fmt(d.fairOdds)} (${fmt(d.winProb,0)}%)</div></td>
+                  <td><button class="watch-btn ${isW?'active':''}" onclick="toggleWatch('${esc(d.name)}')">${isW?'🚨 Watched':'⭐ Watch'}</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${(card.nonRunners && card.nonRunners.length) ? `<div class="nr-box">🚫 <b>Non-Runners Excluded:</b> ${card.nonRunners.map(n => `Trap ${n.trap} ${esc(n.name)}`).join(', ')}</div>` : ''}
+      </article>`;
+    }).join('');
+  }
+
+  window.renderSavedList = function() {
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    document.getElementById('savedCount').textContent = `${savedCards.length} Saved`;
+    const list = document.getElementById('savedList');
+    const filtered = savedCards.filter(c => {
+      if (!q) return true;
+      return [c.targetTrack, String(c.targetDist), c.format, ...c.dogs.flatMap(d => [d.name, d.trainer, d.sire, d.dam])].join(' ').toLowerCase().includes(q);
+    });
+    if (!filtered.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.78rem;padding:10px;">No matching saved cards.</div>'; return; }
+    list.innerHTML = filtered.map(c => `
+      <div class="saved-item ${activeCardIds.includes(c.id)?'active':''}" onclick="openSavedCard('${esc(c.id)}')">
+        <div class="saved-item-top">
+          <span>🏁 ${esc(c.targetTrack)} ${c.targetDist}m</span>
+          <span class="badge b-gold">#1 ${esc(c.dogs[0]?.name || '')}</span>
+        </div>
+        <div class="saved-item-sub">${esc(c.format)} • ${c.dogs.length} dogs • ${new Date(c.createdAt).toLocaleString()}</div>
+      </div>`).join('');
+  };
+
+  window.openSavedCard = function(id) {
+    const c = savedCards.find(x => x.id === id);
+    if (!c) return;
+    activeCardIds = [c.id];
+    renderAlerts([]); renderCards([c]); renderSavedList();
+  };
+
+  function renderWatchlist() {
+    document.getElementById('watchCount').textContent = `${watchlist.length} Watched`;
+    const box = document.getElementById('watchlistBox');
+    if (!watchlist.length) { box.innerHTML = 'Click <b>⭐ Watch</b> on any dog for 🚨 cross-track alerts.'; return; }
+    box.innerHTML = watchlist.map(k => {
+      const label = dogHistory[k]?.[0]?.name || k;
+      return `<span class="badge b-red" style="cursor:pointer;" onclick="toggleWatch('${esc(label)}')">🚨 ${esc(label)} ✖</span>`;
+    }).join('');
+  }
+
+  window.exportSavedJSON = function() {
+    const blob = new Blob([JSON.stringify({ savedCards, dogHistory, watchlist }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `zayyan_greyhound_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+  };
+
+  window.loadSample = function(type) {
+    if (type === 'KINSLEY') {
+      rawInput.value = `2
+Blueview Sugger(d - bkw)
+Best: 29.10s | Last: 28.90s | T: W M Lyons | Premier Fantasy/Sidarian Fern
+Form: 35242
+DATE\tTRACK\tDIST\tTRP\tSPLIT\tPOS\tBY\tSP\tTIME
+29/11/26\tKinsley\t462m\t1\t5.41s\t2\t¾\t2/1\t28.90s
+20/10/25\tKinsley\t462m\t3\t5.26s\t1\t-\t10/3\t28.12s
+5
+Norden Girl(b - be)
+Best: 28.82s | Last: 17.22s | T: W M Lyons | Auxerre/Otherdetails
+Form: 65354
+DATE\tTRACK\tDIST\tTRP\tSPLIT\tPOS\tBY\tSP\tTIME
+27/11/26\tKinsley\t462m\t4\t5.32s\t5\t1 ½\t8/1\t28.99s
+19/07/26\tKinsley\t462m\t4\t5.26s\t1\t-\t7/2\t28.24s
+6
+Backscratcher(d - be)
+Best: 28.91s | Last: 29.35s | T: M N May | Malachi/Be The Best
+Form: 35532
+DATE\tTRACK\tDIST\tTRP\tSPLIT\tPOS\tBY\tSP\tTIME
+02/12/26\tKinsley\t462m\t6\t5.50s\t2\t2 ½\t9/4\t29.35s
+11/11/26\tKinsley\t268m\t6\t\t1\t-\t3/1\t16.77s`;
+    } else if (type === 'AUS') {
+      rawInput.value = `Rug 1
+Hard Sniff Style
+Trainer: Andrew Hunter
+Rating:
+100
+25/11/26
+6th\t(2)\t5.75\tRIC\t401\tX45\t23.28\t22.87\t22.74\t7.01\t565\t-0.07\t23.21\tPar\t32.0\t$61.00\tDomineering
+Best 1st Sec/Dist:
+6.79
+Best Time Trk/Dist:
+23.28
+Rug 5
+Mick's Pick
+Trainer: Bradley Richardson
+Rating:
+86
+04/09/26
+1st\t(1)\t1.75\tRIC\t401\tM3\t23.15\t23.15\t22.47\t6.70\t211\t0.01\t23.16\tPar\t30.3\t$4.00\tCheeky Sloy
+Best 1st Sec/Dist:
+6.62
+Best Time Trk/Dist:
+22.85`;
+    } else {
+      rawInput.value = `5
+Tip 2
+Adalida(b - br)
+96
+59
+%
+Trainer: M J Richards
+Career record:
+1 wins 7 runs 0 places
+04 Dec 26
+Hove
+500
+A8
+5
+5533
+3
+6 1/4l
+29.86
+30.48
+3.70
+04 Nov 26
+Hove
+500
+A10
+5
+1111
+1
+2
+30.20
+30.30
+3.46
+6
+Sharp Surprise (W)(d - bk)
+91
+52
+%
+Trainer: J Heath
+Career record:
+6 wins 44 runs 12 places
+06 Dec 26
+Hove
+500
+A10
+6
+1223
+1
+1 1/4
+30.78
+30.78
+3.57`;
+    }
+    scanInput(true);
+  };
+
+  renderSavedList(); renderWatchlist();
+  if (savedCards.length) { activeCardIds = [savedCards[0].id]; renderCards([savedCards[0]]); }
+})();
+</script>
+</body>
+</html>
